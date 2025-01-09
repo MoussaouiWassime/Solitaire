@@ -55,4 +55,36 @@ def type_tuple_position(pos: tuple[int, int]) -> bool:
         return False
     return True
 
+def construirePosition(nline: int, ncol: int) -> dict[str, int]:
+    """
+    Crée un dictionnaire représentant la position des coodornées fourni
+    :param nline: Ligne (y) de la position
+    :param ncol: Colonne (x) de la position
+    :return: dictionnaire représentant la position
+    :raise ValueError: Un des paramètres n'est pas de type int
+    """
+    if not isinstance(nline, int) or not isinstance(ncol, int):
+        raise TypeError("construirePosition : Un des paramètres n’est pas de type int")
+    return {CONST.NLINE: nline, CONST.NCOL: ncol}
 
+def getLignePosition(position: dict) -> int:
+    """
+    Permet d'obtenir la ligne de la position
+    :param position: Position a traité
+    :return: Ligne de la position
+    :raise TypeError: Le paramètre n’est pas une position
+    """
+    if not type_position(position):
+        raise TypeError("getLignePosition : Le paramètre n’est pas une position")
+    return position[CONST.NLINE]
+
+def getColonnePosition(position: dict) -> int:
+    """
+    Permet d'obtenir la colonne de la position'
+    :param position: Position a traité
+    :return: Colonne de la position
+    :raise TypeError: Le paramètre n'est pas une position
+    """
+    if not type_position(position):
+        raise TypeError("getColonPosition : Le paramètre n’est pas une position")
+    return position[CONST.NCOL]
