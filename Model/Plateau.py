@@ -45,6 +45,10 @@ def type_plateau(plateau: list[list[dict[str, str] | None]]) -> bool:
     return True
 
 def construirePlateauAnglais() -> list[list[dict | None]]:
+    """
+    Construit un Plateau Anglais
+    :return: Plateau Anglais
+    """
     plateau = []
     for i in range(7):
         ligne = []
@@ -58,6 +62,10 @@ def construirePlateauAnglais() -> list[list[dict | None]]:
     return plateau
 
 def construirePlateauAllemand() -> list[list[dict | None]]:
+    """
+    Construit un Plateau Allemand
+    :return: Plateau Allemand
+    """
     plateau = []
     for i in range(9):
         ligne = []
@@ -71,6 +79,10 @@ def construirePlateauAllemand() -> list[list[dict | None]]:
     return plateau
 
 def construirePlateauEurope() -> list[list[dict | None]]:
+    """
+    Construit un Plateau Europe
+    :return: Plateau Europe
+    """
     plateau = []
     for i in range(7):
         ligne = []
@@ -84,6 +96,10 @@ def construirePlateauEurope() -> list[list[dict | None]]:
     return plateau
 
 def construirePlateauAsymetrique() -> list[list[dict | None]]:
+    """
+    Construit un Plateau Asymetrique
+    :return: Plateau Asymetrique
+    """
     plateau = []
     for i in range(8):
         ligne = []
@@ -97,6 +113,10 @@ def construirePlateauAsymetrique() -> list[list[dict | None]]:
     return plateau
 
 def construirePlateauDiamant() -> list[list[dict | None]]:
+    """
+    Construit un Plateau Diamant
+    :return: Plateau Diamant
+    """
     plateau = []
     for i in range(9):
         ligne = []
@@ -109,4 +129,14 @@ def construirePlateauDiamant() -> list[list[dict | None]]:
     plateau[4][4] = construireVide()
     return plateau
 
-print(construirePlateauDiamant())
+def getDimensionsPlateau(plateau:list[list[dict | None]]) -> tuple[int, int]:
+    """
+    Permet d'obtenir les dimensions d'un plateau sous forme de tuple
+    :param plateau: Plateau a traité
+    :return: Dimension du Plateau (Premier Element nb Ligne, second nb Colonnes)
+    :raise ValueError: le paramètre n’est pas un plateau
+    """
+    if not type_plateau(plateau):
+        raise TypeError("getDimensionsPlateau : le paramètre n’est pas un plateau")
+    return len(plateau), len(plateau[0])
+
