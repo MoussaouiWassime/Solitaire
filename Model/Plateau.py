@@ -44,3 +44,69 @@ def type_plateau(plateau: list[list[dict[str, str] | None]]) -> bool:
         return False
     return True
 
+def construirePlateauAnglais() -> list[list[dict | None]]:
+    plateau = []
+    for i in range(7):
+        ligne = []
+        for j in range(7):
+            if i in [0, 1, 5, 6] and j in [0, 1, 5, 6]:
+                ligne.append(None)
+            else:
+                ligne.append(construireBille())
+        plateau.append(ligne)
+    plateau[3][3]=construireVide()
+    return plateau
+
+def construirePlateauAllemand() -> list[list[dict | None]]:
+    plateau = []
+    for i in range(9):
+        ligne = []
+        for j in range(9):
+            if i in [0, 1, 2, 6, 7, 8] and j in [0, 1, 2, 6, 7, 8]:
+                ligne.append(None)
+            else:
+                ligne.append(construireBille())
+        plateau.append(ligne)
+    plateau[4][4]=construireVide()
+    return plateau
+
+def construirePlateauEurope() -> list[list[dict | None]]:
+    plateau = []
+    for i in range(7):
+        ligne = []
+        for j in range(7):
+            if (i in [0, 6] and j in [0, 1, 5, 6]) or (i in [1, 5] and j in [0, 6]):
+                ligne.append(None)
+            else:
+                ligne.append(construireBille())
+        plateau.append(ligne)
+    plateau[2][3] = construireVide()
+    return plateau
+
+def construirePlateauAsymetrique() -> list[list[dict | None]]:
+    plateau = []
+    for i in range(8):
+        ligne = []
+        for j in range(8):
+            if i in [0, 1, 2, 6, 7] and j in [0, 1, 5, 6, 7]:
+                ligne.append(None)
+            else:
+                ligne.append(construireBille())
+        plateau.append(ligne)
+    plateau[4][3] = construireVide()
+    return plateau
+
+def construirePlateauDiamant() -> list[list[dict | None]]:
+    plateau = []
+    for i in range(9):
+        ligne = []
+        for j in range(9):
+            if i + j < 4 or i + j >= 12 or i - j > 4 or j - i > 4:
+                ligne.append(None)
+            else:
+                ligne.append(construireBille())
+        plateau.append(ligne)
+    plateau[4][4] = construireVide()
+    return plateau
+
+print(construirePlateauDiamant())
