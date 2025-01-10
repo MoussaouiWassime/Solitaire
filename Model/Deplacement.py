@@ -52,7 +52,7 @@ def construireDeplacement(couple: tuple[tuple[int,int],str], posDestination: dic
     """
     Construit un déplacement à partir des paramètres
     :param couple: couple correspondant à la bille à déplacer
-    :param posDestination: Position de destionation de la bille, sous la forme d'un dictionnaire
+    :param posDestination: Position de destination de la bille, sous la forme d'un dictionnaire
     :param liste: liste des billes prises
     :return: déplacement sous la forme d'un dictionnaire
     :raise TypeError: le premier paramètre n’est pas un couple
@@ -67,3 +67,42 @@ def construireDeplacement(couple: tuple[tuple[int,int],str], posDestination: dic
         if not type_couple(liste[i]):
             raise TypeError("construireDeplacement : le troisième paramètre n’est pas une liste de couples.")
     return {CONST.SRC : couple, CONST.DST: positionToTuple(posDestination), CONST.RM_LST : liste}
+
+def getSourcePositionDeplacement(deplacement: dict[str, tuple[int,int] | tuple[tuple[int,int],str] | list[tuple[tuple[int,int],str]]]) -> dict[str, int]:
+    """
+    Permet d'obtenir la position du couple source d'un déplacement
+    :param deplacement : Déplacement a traité
+    :return: Position du couple source
+    :raise TypeError: Le paramètre donné n'est pas un déplacement
+    """
+    resultat = getPositionCouple(deplacement[CONST.SRC])
+    if not type_deplacement(deplacement):
+        raise TypeError("getSourcePositionDeplacement : le paramètre n’est pas un déplacement")
+    return resultat
+
+def getDestinationPositionDeplacement(deplacement: dict[str, tuple[int,int] | tuple[tuple[int,int],str] | list[tuple[tuple[int,int],str]]]) -> dict[str, int]:
+    """
+    Permet d'obtenir la position de destination d'un déplacement
+    :param deplacement : Déplacement a traité
+    :return: Position de destination
+    :raise TypeError: Le paramètre donné n'est pas un déplacement
+    """
+    if not type_deplacement(deplacement):
+        raise TypeError("getDestinationPositionDeplacement : le paramètre n’est pas un déplacement")
+    resultat = tupleToPosition(deplacement[CONST.DST])
+    return resultat
+
+def getListePositionsASupprimerDeplacement(deplacement: dict[str, tuple[int,int] | tuple[tuple[int,int],str] | list[tuple[tuple[int,int],str]]]) -> list[dict[str,int]]:
+    """
+    Permet d'obtenir la liste des position des billes a supprimer
+    :param deplacement: Déplacement a traité
+    :return: Liste des position des billes a supprimer
+    :raise TypeError: Le paramètre donné n'est pas un déplacement
+    """
+    if not type_deplacement(deplacement):
+        raise TypeError("getListePositionsASupprimerDeplacement : le paramètre n’est pas un déplacement")
+    resultat = []
+    for i in range(len(deplacement[CONST.RM_LST])):
+        resultat.append(tupleToPosition(deplacement[CONST.RM_LST][i][0]))
+    print(resultat)
+    return resultat
