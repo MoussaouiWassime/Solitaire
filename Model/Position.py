@@ -67,7 +67,7 @@ def construirePosition(nline: int, ncol: int) -> dict[str, int]:
         raise TypeError("construirePosition : Un des paramètres n’est pas de type int")
     return {CONST.NLINE: nline, CONST.NCOL: ncol}
 
-def getLignePosition(position: dict) -> int:
+def getLignePosition(position: dict[str, int]) -> int:
     """
     Permet d'obtenir la ligne de la position
     :param position: Position a traité
@@ -78,7 +78,7 @@ def getLignePosition(position: dict) -> int:
         raise TypeError("getLignePosition : Le paramètre n’est pas une position")
     return position[CONST.NLINE]
 
-def getColonnePosition(position: dict) -> int:
+def getColonnePosition(position: dict[str, int]) -> int:
     """
     Permet d'obtenir la colonne de la position'
     :param position: Position a traité
