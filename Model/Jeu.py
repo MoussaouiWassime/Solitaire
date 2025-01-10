@@ -64,3 +64,48 @@ def construireJeu(nomPlateau: str) -> dict:
                 centre = construirePosition(i,j)
     dico = {CONST.NAME: nomPlateau, CONST.BOARD: plateau, CONST.CENTER: centre, CONST.SYMMETRIES: asymetrique}
     return dico
+
+def getNomJeu(jeu: dict) -> str:
+    """
+    Permet d'obtenir le nom de la configuration du jeu
+    :param jeu: Dictionnaire du jeu
+    :return: nom du jeu
+    :raise TypeError: Le paramètre ne représente pas un jeu
+    """
+    if not type_jeu(jeu):
+        raise TypeError("getNomJeu : Le paramètre ne représente pas un jeu")
+    return jeu[CONST.NAME]
+
+def getCentreJeu(jeu: dict) -> dict[str, int]:
+    """
+    Permet d'obtenir le centre du jeu
+    :param jeu: Dictionnaire du jeu
+    :return: centre du jeu
+    :raise TypeError: Le paramètre ne représente pas un jeu
+    """
+    if not type_jeu(jeu):
+        raise TypeError("getCentreJeu : Le paramètre ne représente pas un jeu")
+    return jeu[CONST.CENTER]
+
+def getPlateauJeu(jeu: dict) -> list[list[dict[str, str] | None]]:
+    """
+    Permet d'obtenir le plateau du jeu
+    :param jeu: Dictionnaire du jeu
+    :return: Plateau du jeu
+    :raise TypeError: Le paramètre ne représente pas un jeu
+    """
+    if not type_jeu(jeu):
+        raise TypeError("getPlateauJeu : Le paramètre ne représente pas un jeu")
+    return jeu[CONST.BOARD]
+
+def getSymetriesJeu(jeu: dict) -> str:
+    """
+    Permet de savoir si le jeu est symétrique ou non
+    :param jeu: Dictionnaire du jeu
+    :return: Symétrie du jeu (CONST.ALL si symétrique, CONST.NONE sinon)
+    :raise TypeError: Le paramètre ne représente pas un jeu
+    """
+    if not type_jeu(jeu):
+        raise TypeError("getSymetriesJeu : Le paramètre ne représente pas un jeu")
+    return jeu[CONST.SYMMETRIES]
+
