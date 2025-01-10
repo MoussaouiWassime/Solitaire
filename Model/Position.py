@@ -3,7 +3,6 @@ from Model.Consts import CONST
 
 from Model.debug import *
 
-
 #
 # Les positions ne sont pas toujours faciles à gérer !
 #
