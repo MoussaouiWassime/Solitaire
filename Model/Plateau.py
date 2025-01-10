@@ -121,7 +121,7 @@ def construirePlateauDiamant() -> list[list[dict | None]]:
     for i in range(9):
         ligne = []
         for j in range(9):
-            if i + j < 4 or i + j >= 12 or i - j > 4 or j - i > 4:
+            if i + j < 4 or i + j > 12 or i - j > 4 or j - i > 4:
                 ligne.append(None)
             else:
                 ligne.append(construireBille())
@@ -175,3 +175,32 @@ def getPropertyPlateau(plateau: list[list[dict | None]], position:dict) -> CONST
         raise ValueError("getPropertyPlateau: La position est en dehors du plateau")
     else:
         return getPropertyBille(plateau[ligne][colonne])
+
+def afficherPlateau(plateau: list[list[dict[str, str] | None]]) -> None:
+    """
+    Affiche le plateau fourni
+    :param plateau: Plateau a affiché
+    :return: None
+    """
+    dim = getDimensionsPlateau(plateau)
+    lettre = "ABCDEFGHIJKKLMNOPQRSTUVWXYZ"
+    chaine = ""
+    for i in range(dim[0]):
+        ligne = lettre[i] + " "
+        for j in range(dim[1]):
+            position = construirePosition(i,j)
+            if verifierPositionPlateau(plateau, position):
+                if getPropertyPlateau(plateau, construirePosition(i,j)) == CONST.PEG:
+                    ligne+= "O" + " "
+                elif getPropertyPlateau(plateau, construirePosition(i,j)) == CONST.EMPTY:
+                    ligne+= "." + " "
+            else:
+                ligne+= "  "
+        chaine+=ligne + "\n"
+    num = "  "
+    for k in range(dim[0]):
+        num += str(k+1) + " "
+    chaine+=num
+    print(chaine)
+
+
