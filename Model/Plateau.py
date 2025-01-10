@@ -140,3 +140,38 @@ def getDimensionsPlateau(plateau:list[list[dict | None]]) -> tuple[int, int]:
         raise TypeError("getDimensionsPlateau : le paramètre n’est pas un plateau")
     return len(plateau), len(plateau[0])
 
+def verifierPositionPlateau(plateau:list[list[dict | None]], position:dict) -> bool:
+    """
+    Vérifie si la position existe sur le Plateau et retourne un Booléen
+    :param plateau: Plateau a traité
+    :param position: Position a vérifié
+    :return: True si existe, False sinon
+    :raise TypeError: le second paramètre n'est pas une position
+    """
+    resultat = False
+    if not type_position(position):
+        raise TypeError("verifierPositionPlateau : le second paramètre n'est pas une position")
+
+    dim = getDimensionsPlateau(plateau)
+    ligne = getLignePosition(position)
+    colonne = getColonnePosition(position)
+    if 0 <= ligne < dim[0] and 0 <= colonne < dim[1]:
+        if plateau[ligne][colonne] is not None:
+            resultat = True
+    return resultat
+
+def getPropertyPlateau(plateau: list[list[dict | None]], position:dict) -> CONST.PROPERTIES:
+    """
+    Permet d'obtenir la propriété de la bille sur le plateau fourni a la position demandé
+    :param plateau: Plateau contenant la bille
+    :param position: Position de la bille
+    :return: Propriété de la bille
+    :raise ValueError: La position est en dehors du plateau
+    """
+    dim = getDimensionsPlateau(plateau)
+    ligne = getLignePosition(position)
+    colonne = getColonnePosition(position)
+    if not verifierPositionPlateau(plateau, position):
+        raise ValueError("getPropertyPlateau: La position est en dehors du plateau")
+    else:
+        return getPropertyBille(plateau[ligne][colonne])
