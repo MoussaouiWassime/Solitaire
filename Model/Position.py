@@ -88,3 +88,26 @@ def getColonnePosition(position: dict) -> int:
     if not type_position(position):
         raise TypeError("getColonPosition : Le paramètre n’est pas une position")
     return position[CONST.NCOL]
+
+def positionToTuple(position: dict[str, int]) -> tuple[int, int]:
+    """
+    Permet de convertir une position sous forme de dictionnaire en position sous forme de tuple
+    :param position: Position sous forme de dictionnaire
+    :return: Position sous forme de Tuple
+    :raise TypeError: Le paramètre n'est pas une position sous forme de dictionnaire
+    """
+    if not type_position(position):
+        raise (TypeError("positionToTuple : Le paramètre n’est pas une position"))
+    return (position[CONST.NLINE], position[CONST.NCOL])
+
+
+def tupleToPosition(position: tuple[int, int]) -> dict[str, int]:
+    """
+    Permet de convertir une position sous forme de tuple en position sous forme de dictionaire
+    :param position: Position sous forme de tuple
+    :return: Position sous forme de dictionaire
+    :raise TypeError: Le paramètre n'est pas une position sous forme de tuple
+    """
+    if not type_tuple_position(position):
+        raise TypeError("Le paramètre ne correspond pas à une position")
+    return {CONST.NLINE: position[0], CONST.NCOL: position[1]}
