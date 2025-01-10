@@ -33,3 +33,34 @@ def type_jeu(jeu: dict) -> bool:
     if jeu[CONST.SYMMETRIES] not in CONST.SYMMETRY_VALUES:
         return False
     return True
+
+def construireJeu(nomPlateau: str) -> dict:
+    """
+    Construit le jeu du plateau souhaité sous la forme d'un dictionnaire (voir le return)
+    :param nomPlateau: nom du plateau a crée
+    :return: dictionnaire du jeu, clé CONST.NAME contenant le nom du plateau, CONST.BOARD contenant le plateau, CONST.CENTER contenant la position du centre et CONST.SYMMETRIES contenant si le plateau est symétrique (CONST.ALL) ou asymétrique (CONST.SYMMETRIES)
+    :raise TypeError: le paramètre n’est pas une chaîne de caractères
+    :raise ValueError: La configuration valeur_paramètre) n’est pas reconnue.
+    """
+    if not isinstance(nomPlateau, str):
+        raise TypeError("construireJeu : le paramètre n’est pas une chaîne de caractères")
+    if nomPlateau not in CONST.CONFIGURATIONS:
+        raise ValueError("construireJeu : La configuration valeur_paramètre) n’est pas reconnue.")
+    asymetrique = CONST.ALL
+    if nomPlateau == CONST.ENGLISH:
+        plateau = construirePlateauAnglais()
+    elif nomPlateau == CONST.GERMAN:
+        plateau = construirePlateauAllemand()
+    elif nomPlateau == CONST.EUROPE:
+        plateau = construirePlateauEurope()
+    elif nomPlateau == CONST.DIAMOND:
+        plateau = construirePlateauDiamant()
+    elif nomPlateau == CONST.ASYMMETRIC:
+        plateau = construirePlateauAsymetrique()
+        asymetrique = CONST.NONE
+    for i in range(len(plateau)):
+        for j in range(len(plateau[0])):
+            if plateau[i][j] == {'Propriété': 'Vide'}:
+                centre = construirePosition(i,j)
+    dico = {CONST.NAME: nomPlateau, CONST.BOARD: plateau, CONST.CENTER: centre, CONST.SYMMETRIES: asymetrique}
+    return dico
