@@ -281,3 +281,46 @@ def viderPositionPlateau(plateau: list[list[dict[str, str] | None]], position: d
     colonne = getColonnePosition(position)
     plateau[ligne][colonne] = construireVide()
     return None
+
+def getDeplacementPlateau(plateau: list[list[dict[str, str] | None]], positionSource: dict[str, int], positionDest) -> dict[str, tuple[int,int] | tuple[tuple[int,int],str] | list[tuple[tuple[int,int],str]]] | None:
+    """
+    Génère un déplacement à partir des paramètres si possible, renvoie None sinon
+    :param plateau: Plateau a traité
+    :param positionSource: Position de départ de la bille
+    :param positionDest: Position d'arriver de la bille
+    :return: Déplacement si possible, None sinon
+    """
+    deplacement = None
+    distanceLigne = abs(getLignePosition(positionSource) - getLignePosition(positionDest))
+    distanceColonne = abs(getColonnePosition(positionSource) - getColonnePosition(positionDest))
+    if isBillePlateau(plateau, positionSource) and isPositionVidePlateau(plateau, positionDest):
+        if (getLignePosition(positionSource) == getLignePosition(positionDest) or getColonnePosition(positionSource) == getColonnePosition(positionDest)):
+            if distanceLigne == 0 and distanceColonne == 2 or distanceLigne == 2 and distanceColonne == 0:
+
+                ligneMilieu = (getLignePosition(positionSource) + getLignePosition(positionDest)) // 2
+                colonneMilieu = (getColonnePosition(positionSource) + getColonnePosition(positionDest)) // 2
+                positionMilieu = construirePosition(ligneMilieu, colonneMilieu)
+                if isBillePlateau(plateau, positionMilieu):
+                    billeDeplacer = getBillePlateau(plateau, positionSource)
+                    propBilleDeplacer = getPropertyBille(billeDeplacer)
+                    couple = (positionToTuple(positionSource), propBilleDeplacer)
+                    billeASupprimer = [(positionToTuple(positionMilieu), getPropertyBille(getBillePlateau(plateau, positionMilieu)))]
+                    deplacement = construireDeplacement(couple, positionDest, billeASupprimer)
+    return deplacement
+
+def appliquerDeplacementPlateau(plateau: list[list[dict[str, str] | None]], deplacement: dict[str, tuple[int,int] | tuple[tuple[int,int],str] | list[tuple[tuple[int,int],str]]]) -> None:
+    """
+    Applique le déplacement fourni en paramètre sur le plateau, ne renvoie rien
+    :param plateau: Plateau a traité
+    :param deplacement: Déplacement a appliqué
+    :return: None
+    """
+    posSource = getSourcePositionDeplacement(deplacement)
+    posDest = getDestinationPositionDeplacement(deplacement)
+    billeSource = getBillePlateau(plateau, posSource)
+    viderPositionPlateau(plateau, posSource)
+    setBillePlateau(plateau, posDest, billeSource)
+    posSupprimer = getListePositionsASupprimerDeplacement(deplacement)
+    for position in posSupprimer:
+        viderPositionPlateau(plateau, position)
+    return None
