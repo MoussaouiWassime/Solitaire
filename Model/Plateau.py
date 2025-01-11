@@ -362,11 +362,34 @@ def chercherDeplacementsPlateau(plateau: list[list[dict[str, str] | None]]) -> l
                         if temp != None:
                             liste.append(temp)
                     if verifierPositionPlateau(plateau, construirePosition(ligne, colonne + i)):
-                        temp = getDeplacementPlateau(plateau, positionSource, construirePosition(ligne, colonne))
+                        temp = getDeplacementPlateau(plateau, positionSource, construirePosition(ligne, colonne + i))
                         if temp != None:
                             liste.append(temp)
                     if verifierPositionPlateau(plateau, construirePosition(ligne, colonne - i)):
-                        temp = getDeplacementPlateau(plateau, positionSource, construirePosition(ligne, colonne))
+                        temp = getDeplacementPlateau(plateau, positionSource, construirePosition(ligne, colonne - i))
                         if temp != None:
                             liste.append(temp)
     return liste
+
+def getScorePlateau(plateau: list[list[dict[str, str] | None]], centre: dict[str, int]) -> int:
+    """
+    Permet de calculer le score d'un plateau à partir du centre
+    :param plateau:  plateau a traité
+    :param centre: centre du plateau
+    :return: Score du plateau
+    :raise TypeError: le premier paramètre n'est pas un plateau
+    :raise TypeError: le second paramètre n'est pas une position
+    """
+    if not type_plateau(plateau):
+        raise TypeError("getScorePlateau : le premier paramètre n’est pas un plateau")
+    if not type_position(centre):
+        raise TypeError("getScorePlateau : le second paramètre n'est pas une position")
+    score = 0
+    ligneCentre = getLignePosition(centre)
+    colonneCentre = getColonnePosition(centre)
+    for ligne in range(len(plateau)):
+        for colonne in range(len(plateau[ligne])):
+            pos = construirePosition(ligne, colonne)
+            if verifierPositionPlateau(plateau, pos) and isBillePlateau(plateau, pos):
+                score += abs(ligne - ligneCentre) + abs(colonne - colonneCentre)
+    return score
