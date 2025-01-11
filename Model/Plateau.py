@@ -340,3 +340,33 @@ def annulerDeplacementPlateau(plateau: list[list[dict[str, str] | None]], deplac
     coupleBille = deplacement[CONST.SRC]
     setBillePlateau(plateau, getPositionCouple(coupleBille), getBilleCouple(coupleBille))
     return None
+
+def chercherDeplacementsPlateau(plateau: list[list[dict[str, str] | None]]) -> list:
+    """
+    cherche les déplacements possible sur le plateau fourni
+    :param plateau: plateau a traité
+    :return: liste des déplacements possibles
+    """
+    liste = []
+    for ligne in range(len(plateau)):
+        for colonne in range(len(plateau[ligne])):
+            positionSource = construirePosition(ligne, colonne)
+            if isBillePlateau(plateau, positionSource):
+                for i in range(2, 5, 2):
+                    if verifierPositionPlateau(plateau, construirePosition(ligne + i, colonne)):
+                        temp = getDeplacementPlateau(plateau, positionSource, construirePosition(ligne + i, colonne))
+                        if temp != None:
+                            liste.append(temp)
+                    if verifierPositionPlateau(plateau, construirePosition(ligne - i, colonne)):
+                        temp = getDeplacementPlateau(plateau, positionSource, construirePosition(ligne - i, colonne))
+                        if temp != None:
+                            liste.append(temp)
+                    if verifierPositionPlateau(plateau, construirePosition(ligne, colonne + i)):
+                        temp = getDeplacementPlateau(plateau, positionSource, construirePosition(ligne, colonne))
+                        if temp != None:
+                            liste.append(temp)
+                    if verifierPositionPlateau(plateau, construirePosition(ligne, colonne - i)):
+                        temp = getDeplacementPlateau(plateau, positionSource, construirePosition(ligne, colonne))
+                        if temp != None:
+                            liste.append(temp)
+    return liste
