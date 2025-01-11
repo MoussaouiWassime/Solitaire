@@ -324,3 +324,19 @@ def appliquerDeplacementPlateau(plateau: list[list[dict[str, str] | None]], depl
     for position in posSupprimer:
         viderPositionPlateau(plateau, position)
     return None
+
+def annulerDeplacementPlateau(plateau: list[list[dict[str, str] | None]], deplacement: dict[str, tuple[int, int] | tuple[tuple[int, int], str] | list[tuple[tuple[int, int], str]]]) -> None:
+    """
+    Annule le déplacement fourni en paramètre sur le plateau, ne renvoie rien
+    :param plateau: Plateau a traité
+    :param deplacement: Déplacement a annulé
+    :return: None
+    """
+    liste = deplacement[CONST.RM_LST]
+    for couple in liste:
+        setBillePlateau(plateau, getPositionCouple(couple), getBilleCouple(couple))
+
+    viderPositionPlateau(plateau, tupleToPosition(deplacement[CONST.DST]))
+    coupleBille = deplacement[CONST.SRC]
+    setBillePlateau(plateau, getPositionCouple(coupleBille), getBilleCouple(coupleBille))
+    return None
