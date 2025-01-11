@@ -168,7 +168,6 @@ def getPropertyPlateau(plateau: list[list[dict | None]], position:dict) -> CONST
     :return: Propriété de la bille
     :raise ValueError: La position est en dehors du plateau
     """
-    dim = getDimensionsPlateau(plateau)
     ligne = getLignePosition(position)
     colonne = getColonnePosition(position)
     if not verifierPositionPlateau(plateau, position):
@@ -204,3 +203,81 @@ def afficherPlateau(plateau: list[list[dict[str, str] | None]]) -> None:
     print(chaine)
 
 
+def getBillePlateau(plateau: list[list[dict[str, str] | None]], position: dict[str, int]) -> dict[str, str]:
+    """
+    Permet d'obtenir la bille à la position demandée sur le plateau fourni
+    :param plateau: Plateau contenant la bille
+    :param position: Position de la bille
+    :return: Bille
+    :raise TypeError: Le premier paramètre n'est pas un plateau
+    :raise ValueError: La position est en dehors du plateau
+    :raise ValueError: il n’y pas de bille en position donnée
+    """
+    ligne = getLignePosition(position)
+    colonne = getColonnePosition(position)
+    if not verifierPositionPlateau(plateau, position):
+        raise ValueError("getBillePlateau: La position est en dehors du plateau")
+    if getPropertyBille(plateau[ligne][colonne]) == CONST.EMPTY:
+        raise ValueError("getBillePlateau: Il n’y pas de bille en position donnée")
+    else:
+        return plateau[ligne][colonne]
+
+def setBillePlateau(plateau: list[list[dict[str, str] | None]], position: dict[str, int], bille: dict[str, str]) -> dict[str, str]:
+    """
+    Défini la bille à la position demandée sur le plateau fourni a la nouvelle bille fournie en paramètre
+    :param plateau: Plateau à traité
+    :param position:  Position de la bille a modifié
+    :param bille: Bille à définir
+    :return: Ancienne bille à la position fournie
+    :raise ValueError: La position est en dehors du plateau
+    :raise TypeError: Le paramètre n’est pas une bille
+    """
+    if not type_bille(bille):
+        raise TypeError("setBillePlateau : Le paramètre n’est pas une bille")
+    if not verifierPositionPlateau(plateau, position):
+        raise ValueError("setBillePlateau: La position est en dehors du plateau")
+    ligne = getLignePosition(position)
+    colonne = getColonnePosition(position)
+    temp = plateau[ligne][colonne]
+    plateau[ligne][colonne] = bille
+    return temp
+
+def isBillePlateau(plateau: list[list[dict[str, str] | None]], position: dict[str, int]) -> bool:
+    """
+    Vérifie s'il y a une bille à la position fournie
+    :param plateau: plateau a traité
+    :param position: Position à vérifier
+    :return: True s'il y a une bille à la position, false sinon. Retourne false si la position n'existe pas.
+    """
+    ligne = getLignePosition(position)
+    colonne = getColonnePosition(position)
+    return verifierPositionPlateau(plateau, position) and plateau[ligne][colonne] != construireVide() and plateau[ligne][colonne] != None
+
+def isPositionVidePlateau(plateau: list[list[dict[str, str] | None]], position: dict[str, int]) -> bool:
+    """
+    Vérifie s'il y a du vide à la position fournie
+    :param plateau: plateau a traité
+    :param position: Position à vérifier
+    :return: True s'il y a du vide à la position, false sinon
+    :raise ValueError: La position est en dehors du plateau
+    """
+    if not verifierPositionPlateau(plateau, position):
+        raise ValueError("isPositionVidePlateau : La position est en dehors du plateau")
+    ligne = getLignePosition(position)
+    colonne = getColonnePosition(position)
+    return plateau[ligne][colonne] == construireVide()
+
+def viderPositionPlateau(plateau: list[list[dict[str, str] | None]], position: dict[str, int]) -> None:
+    """
+    Vide le plateau à la position demandée
+    :param plateau: Plateau a traité
+    :param position: Position a vidé
+    :return: None
+    :raise ValueError: La position est en dehors du plateau
+    """
+    if not verifierPositionPlateau(plateau, position):
+        raise ValueError("isPositionVidePlateau : La position est en dehors du plateau")
+    ligne = getLignePosition(position)
+    colonne = getColonnePosition(position)
+    plateau[ligne][colonne] = construireVide()
+    return None
