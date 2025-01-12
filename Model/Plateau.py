@@ -295,6 +295,7 @@ def getDeplacementPlateau(plateau: list[list[dict[str, str] | None]], positionSo
     colonneSource = getColonnePosition(positionSource)
     ligneDest = getLignePosition(positionDest)
     colonneDest = getColonnePosition(positionDest)
+    billeASupprimer = []
     if isBillePlateau(plateau, positionSource) and isPositionVidePlateau(plateau, positionDest):
         if ligneSource == ligneDest or colonneSource == colonneDest:
             distance = max(abs(ligneSource - ligneDest), abs(colonneSource - colonneDest))
@@ -315,12 +316,51 @@ def getDeplacementPlateau(plateau: list[list[dict[str, str] | None]], positionSo
 
                     if isBillePlateau(plateau, positionMilieu):
                         positionsBilleIntermediaires.append(positionMilieu)
+                        if getPropertyBille(getBillePlateau(plateau, positionMilieu)) == CONST.VERTICAL:
+                            posA = construirePosition(ligneMilieu + 1, colonneMilieu)
+                            posB = construirePosition(ligneMilieu - 1, colonneMilieu)
+                            if isBillePlateau(plateau, posA):
+                                positionsBilleIntermediaires.append(posA)
+                            if isBillePlateau(plateau, posB):
+                                positionsBilleIntermediaires.append(posB)
+                            if posA == positionSource or posB == positionSource:
+                                positionTupleDest = positionToTuple(positionDest)
+                                propBilleSource = getPropertyBille(getBillePlateau(plateau, positionSource))
+                                billeASupprimer.append((positionTupleDest, propBilleSource))
+                        if getPropertyBille(getBillePlateau(plateau, positionMilieu)) == CONST.HORIZONTAL:
+                            posA = construirePosition(ligneMilieu, colonneMilieu + 1)
+                            posB = construirePosition(ligneMilieu, colonneMilieu - 1)
+                            if isBillePlateau(plateau, posA):
+                                positionsBilleIntermediaires.append(posA)
+                            if isBillePlateau(plateau, posB):
+                                positionsBilleIntermediaires.append(posB)
+                            if posA == positionSource or posB == positionSource:
+                                positionTupleDest = positionToTuple(positionDest)
+                                propBilleSource = getPropertyBille(getBillePlateau(plateau, positionSource))
+                                billeASupprimer.append((positionTupleDest, propBilleSource))
+                        if getPropertyBille(getBillePlateau(plateau, positionMilieu)) == CONST.BOTH:
+                            posA = construirePosition(ligneMilieu + 1, colonneMilieu)
+                            posB = construirePosition(ligneMilieu - 1, colonneMilieu)
+                            posC = construirePosition(ligneMilieu, colonneMilieu + 1)
+                            posD = construirePosition(ligneMilieu, colonneMilieu - 1)
+                            if isBillePlateau(plateau, posA):
+                                positionsBilleIntermediaires.append(posA)
+                            if isBillePlateau(plateau, posB):
+                                positionsBilleIntermediaires.append(posB)
+                            if isBillePlateau(plateau, posC):
+                                positionsBilleIntermediaires.append(posC)
+                            if isBillePlateau(plateau, posD):
+                                positionsBilleIntermediaires.append(posD)
+                            positionTupleDest = positionToTuple(positionDest)
+                            propBilleSource = getPropertyBille(getBillePlateau(plateau, positionSource))
+                            billeASupprimer.append((positionTupleDest, propBilleSource))
                     i+= 1
+                if len(positionsBilleIntermediaires) == 0:
+                    valide = False
                 if valide:
                     billeDeplacer = getBillePlateau(plateau, positionSource)
                     propBilleDeplacer = getPropertyBille(billeDeplacer)
                     couple = (positionToTuple(positionSource), propBilleDeplacer)
-                    billeASupprimer = []
                     for pos in positionsBilleIntermediaires:
                         positionTuple = positionToTuple(pos)
                         proprieteBille = getPropertyBille(getBillePlateau(plateau, pos))
@@ -415,6 +455,12 @@ def getScorePlateau(plateau: list[list[dict[str, str] | None]], centre: dict[str
     return score
 
 def getPositionBillesPlateau(plateau: list[list[dict[str, str] | None]]) -> list[tuple[int, int]]:
+    """
+    Permet d'obtienir la liste des positions des billes du plateau
+    :param plateau: plateau a traité
+    :return: liste des positions des billes du plateau
+    :raise TypeError: le paramètre n’est pas un plateau
+    """
     if not type_plateau(plateau):
         raise TypeError("getPositionBillesPlateau : le paramètre n’est pas un plateau")
     liste = []
@@ -426,6 +472,15 @@ def getPositionBillesPlateau(plateau: list[list[dict[str, str] | None]]) -> list
     return liste
 
 def modifierPropertyPlateau(plateau: list[list[dict[str, str] | None]], lstPosition: list[tuple[int, int]], n: int, propBille: str, boolen: bool) -> None:
+    """
+    Permet de modifier les propriétés de n billes d'un plateau. Si le boolen est à True, supprime de la liste toutes les positions voisines horizontalement et verticalement. Ne retourne rien
+    :param plateau: plateau a modifié
+    :param lstPosition: liste des positions des billes du plateau
+    :param n: nombre de billes a modifié
+    :param propBille: propriété de bille à mettre
+    :param boolen: booleen
+    :return: None
+    """
     nbModification = 0
     while nbModification < n and len(lstPosition) > 0:
         dernierIndice = len(lstPosition)-1
@@ -445,6 +500,15 @@ def modifierPropertyPlateau(plateau: list[list[dict[str, str] | None]], lstPosit
     return None
 
 def setModeAvancePlateau(plateau: list[list[dict[str, str] | None]], mode: str, pourcentage: float) -> None:
+    """
+    Permet de passer un plateau dans un mode avancé
+    :param plateau: Plateau a traité
+    :param mode: Mode de jeu
+    :param pourcentage: Pourcentage de bille spéciale
+    :return: None
+    :raise TypeError: le premier paramètre n’est pas un plateau
+    :raise ValueError: le troisième paramètre doit être un pourcentage compris entre 0 et 1
+    """
     if not type_plateau(plateau):
         raise TypeError("setModeAvancePlateau : le premier paramètre n’est pas un plateau")
     if pourcentage < 0 or pourcentage > 1:
@@ -453,8 +517,11 @@ def setModeAvancePlateau(plateau: list[list[dict[str, str] | None]], mode: str, 
     lstPosBille = getPositionBillesPlateau(plateau)
     shuffle(lstPosBille)
     n = round(len(lstPosBille) * p)
-    print(n)
     if mode == CONST.ADVANCED_1_MODE:
         modifierPropertyPlateau(plateau, lstPosBille, (2/3)*n, CONST.TWO,True)
         modifierPropertyPlateau(plateau, lstPosBille, (1/3)*n, CONST.THREE, True)
+    elif mode == CONST.ADVANCED_2_MODE:
+        modifierPropertyPlateau(plateau, lstPosBille, (2/5) * n, CONST.HORIZONTAL, True)
+        modifierPropertyPlateau(plateau, lstPosBille, (2/5) * n, CONST.VERTICAL, True)
+        modifierPropertyPlateau(plateau, lstPosBille, (1/5) * n, CONST.BOTH, True)
     return None
