@@ -323,10 +323,12 @@ def getDeplacementPlateau(plateau: list[list[dict[str, str] | None]], positionSo
                                 positionsBilleIntermediaires.append(posA)
                             if isBillePlateau(plateau, posB):
                                 positionsBilleIntermediaires.append(posB)
-                            if posA == positionSource or posB == positionSource:
-                                positionTupleDest = positionToTuple(positionDest)
-                                propBilleSource = getPropertyBille(getBillePlateau(plateau, positionSource))
-                                billeASupprimer.append((positionTupleDest, propBilleSource))
+                            if posA == positionDest:
+                                posATuple = positionToTuple(posA)
+                                billeASupprimer.append((posATuple, propBilleSource))
+                            if posB == positionDest:
+                                posBTuple = positionToTuple(posB)
+                                billeASupprimer.append((posBTuple, propBilleSource))
                         if getPropertyBille(getBillePlateau(plateau, positionMilieu)) == CONST.HORIZONTAL:
                             posA = construirePosition(ligneMilieu, colonneMilieu + 1)
                             posB = construirePosition(ligneMilieu, colonneMilieu - 1)
@@ -334,10 +336,12 @@ def getDeplacementPlateau(plateau: list[list[dict[str, str] | None]], positionSo
                                 positionsBilleIntermediaires.append(posA)
                             if isBillePlateau(plateau, posB):
                                 positionsBilleIntermediaires.append(posB)
-                            if posA == positionSource or posB == positionSource:
-                                positionTupleDest = positionToTuple(positionDest)
-                                propBilleSource = getPropertyBille(getBillePlateau(plateau, positionSource))
-                                billeASupprimer.append((positionTupleDest, propBilleSource))
+                            if posA == positionDest:
+                                posATuple = positionToTuple(posA)
+                                billeASupprimer.append((posATuple, propBilleSource))
+                            if posB == positionDest:
+                                posBTuple = positionToTuple(posB)
+                                billeASupprimer.append((posBTuple, propBilleSource))
                         if getPropertyBille(getBillePlateau(plateau, positionMilieu)) == CONST.BOTH:
                             posA = construirePosition(ligneMilieu + 1, colonneMilieu)
                             posB = construirePosition(ligneMilieu - 1, colonneMilieu)
@@ -351,9 +355,18 @@ def getDeplacementPlateau(plateau: list[list[dict[str, str] | None]], positionSo
                                 positionsBilleIntermediaires.append(posC)
                             if isBillePlateau(plateau, posD):
                                 positionsBilleIntermediaires.append(posD)
-                            positionTupleDest = positionToTuple(positionDest)
-                            propBilleSource = getPropertyBille(getBillePlateau(plateau, positionSource))
-                            billeASupprimer.append((positionTupleDest, propBilleSource))
+                            if posA == positionDest:
+                                posATuple = positionToTuple(posA)
+                                billeASupprimer.append((posATuple, propBilleSource))
+                            if posB == positionDest:
+                                posBTuple = positionToTuple(posB)
+                                billeASupprimer.append((posBTuple, propBilleSource))
+                            if posC == positionDest:
+                                posCTuple = positionToTuple(posC)
+                                billeASupprimer.append((posCTuple, propBilleSource))
+                            if posD == positionDest:
+                                posDTuple = positionToTuple(posD)
+                                billeASupprimer.append((posDTuple, propBilleSource))
                     i+= 1
                 if len(positionsBilleIntermediaires) == 0:
                     valide = False
@@ -398,6 +411,7 @@ def getDeplacementPlateau(plateau: list[list[dict[str, str] | None]], positionSo
                         billeASupprimer.append((positionTuple, proprieteBille))
                         deplacement = construireDeplacement(couple, positionDest, billeASupprimer)
     return deplacement
+
 
 
 def appliquerDeplacementPlateau(plateau: list[list[dict[str, str] | None]], deplacement: dict[str, tuple[int,int] | tuple[tuple[int,int],str] | list[tuple[tuple[int,int],str]]]) -> None:
