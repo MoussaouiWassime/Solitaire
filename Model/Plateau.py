@@ -282,7 +282,7 @@ def viderPositionPlateau(plateau: list[list[dict[str, str] | None]], position: d
     plateau[ligne][colonne] = construireVide()
     return None
 
-def getDeplacementPlateau(plateau: list[list[dict[str, str] | None]], positionSource: dict[str, int], positionDest) -> dict[str, tuple[int,int] | tuple[tuple[int,int],str] | list[tuple[tuple[int,int],str]]] | None:
+def getDeplacementPlateau(plateau: list[list[dict[str, str] | None]], positionSource: dict[str, int], positionDest: dict[str, int]) -> dict[str, tuple[int,int] | tuple[tuple[int,int],str] | list[tuple[tuple[int,int],str]]] | None:
     """
     Génère un déplacement à partir des paramètres si possible, renvoie None sinon
     :param plateau: Plateau a traité
@@ -291,22 +291,44 @@ def getDeplacementPlateau(plateau: list[list[dict[str, str] | None]], positionSo
     :return: Déplacement si possible, None sinon
     """
     deplacement = None
-    distanceLigne = abs(getLignePosition(positionSource) - getLignePosition(positionDest))
-    distanceColonne = abs(getColonnePosition(positionSource) - getColonnePosition(positionDest))
+    ligneSource = getLignePosition(positionSource)
+    colonneSource = getColonnePosition(positionSource)
+    ligneDest = getLignePosition(positionDest)
+    colonneDest = getColonnePosition(positionDest)
     if isBillePlateau(plateau, positionSource) and isPositionVidePlateau(plateau, positionDest):
-        if (getLignePosition(positionSource) == getLignePosition(positionDest) or getColonnePosition(positionSource) == getColonnePosition(positionDest)):
-            if distanceLigne == 0 and distanceColonne == 2 or distanceLigne == 2 and distanceColonne == 0:
+        if ligneSource == ligneDest or colonneSource == colonneDest:
+            distance = max(abs(ligneSource - ligneDest), abs(colonneSource - colonneDest))
+            propBilleSource = getPropertyBille(plateau[ligneSource][colonneSource])
+            maxDistance = 2
+            if propBilleSource == CONST.TWO:
+                maxDistance = 3
+            elif propBilleSource == CONST.THREE:
+                maxDistance = 4
+            if 2 <= distance <= maxDistance:
+                positionsBilleIntermediaires = []
+                valide = True
+                i = 1
+                while i < distance and valide:
+                    ligneMilieu = ligneSource + i * (ligneDest - ligneSource) // distance
+                    colonneMilieu = colonneSource + i * (colonneDest - colonneSource) // distance
+                    positionMilieu = construirePosition(ligneMilieu, colonneMilieu)
 
-                ligneMilieu = (getLignePosition(positionSource) + getLignePosition(positionDest)) // 2
-                colonneMilieu = (getColonnePosition(positionSource) + getColonnePosition(positionDest)) // 2
-                positionMilieu = construirePosition(ligneMilieu, colonneMilieu)
-                if isBillePlateau(plateau, positionMilieu):
+                    if isBillePlateau(plateau, positionMilieu):
+                        positionsBilleIntermediaires.append(positionMilieu)
+                    i+= 1
+                if valide:
                     billeDeplacer = getBillePlateau(plateau, positionSource)
                     propBilleDeplacer = getPropertyBille(billeDeplacer)
                     couple = (positionToTuple(positionSource), propBilleDeplacer)
-                    billeASupprimer = [(positionToTuple(positionMilieu), getPropertyBille(getBillePlateau(plateau, positionMilieu)))]
+                    billeASupprimer = []
+                    for pos in positionsBilleIntermediaires:
+                        positionTuple = positionToTuple(pos)
+                        proprieteBille = getPropertyBille(getBillePlateau(plateau, pos))
+                        billeASupprimer.append((positionTuple, proprieteBille))
                     deplacement = construireDeplacement(couple, positionDest, billeASupprimer)
+
     return deplacement
+
 
 def appliquerDeplacementPlateau(plateau: list[list[dict[str, str] | None]], deplacement: dict[str, tuple[int,int] | tuple[tuple[int,int],str] | list[tuple[tuple[int,int],str]]]) -> None:
     """
@@ -352,24 +374,22 @@ def chercherDeplacementsPlateau(plateau: list[list[dict[str, str] | None]]) -> l
         for colonne in range(len(plateau[ligne])):
             positionSource = construirePosition(ligne, colonne)
             if isBillePlateau(plateau, positionSource):
-                for i in range(2, 5, 2):
-                    if verifierPositionPlateau(plateau, construirePosition(ligne + i, colonne)):
-                        temp = getDeplacementPlateau(plateau, positionSource, construirePosition(ligne + i, colonne))
-                        if temp != None:
-                            liste.append(temp)
-                    if verifierPositionPlateau(plateau, construirePosition(ligne - i, colonne)):
-                        temp = getDeplacementPlateau(plateau, positionSource, construirePosition(ligne - i, colonne))
-                        if temp != None:
-                            liste.append(temp)
-                    if verifierPositionPlateau(plateau, construirePosition(ligne, colonne + i)):
-                        temp = getDeplacementPlateau(plateau, positionSource, construirePosition(ligne, colonne + i))
-                        if temp != None:
-                            liste.append(temp)
-                    if verifierPositionPlateau(plateau, construirePosition(ligne, colonne - i)):
-                        temp = getDeplacementPlateau(plateau, positionSource, construirePosition(ligne, colonne - i))
-                        if temp != None:
-                            liste.append(temp)
+                proprieteBille = getPropertyBille(getBillePlateau(plateau, positionSource))
+                maxDistance = 2
+                if proprieteBille == CONST.TWO:
+                    maxDistance = 3
+                elif proprieteBille == CONST.THREE:
+                    maxDistance = 4
+                for distance in range(2, maxDistance + 1):
+                    directions = [(distance, 0), (-distance, 0), (0, distance), (0, -distance)]
+                    for dx, dy in directions:
+                        positionDestination = construirePosition(ligne + dy, colonne + dx)
+                        if verifierPositionPlateau(plateau, positionDestination):
+                            deplacement = getDeplacementPlateau(plateau, positionSource, positionDestination)
+                            if deplacement is not None:
+                                liste.append(deplacement)
     return liste
+
 
 def getScorePlateau(plateau: list[list[dict[str, str] | None]], centre: dict[str, int]) -> int:
     """
