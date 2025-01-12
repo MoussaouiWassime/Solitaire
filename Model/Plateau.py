@@ -295,6 +295,7 @@ def getDeplacementPlateau(plateau: list[list[dict[str, str] | None]], positionSo
     colonneSource = getColonnePosition(positionSource)
     ligneDest = getLignePosition(positionDest)
     colonneDest = getColonnePosition(positionDest)
+    positionsBilleIntermediaires = []
     billeASupprimer = []
     if isBillePlateau(plateau, positionSource) and isPositionVidePlateau(plateau, positionDest):
         if ligneSource == ligneDest or colonneSource == colonneDest:
@@ -306,7 +307,6 @@ def getDeplacementPlateau(plateau: list[list[dict[str, str] | None]], positionSo
             elif propBilleSource == CONST.THREE:
                 maxDistance = 4
             if 2 <= distance and distance <= maxDistance:
-                positionsBilleIntermediaires = []
                 valide = True
                 i = 1
                 while i < distance and valide:
@@ -357,6 +357,37 @@ def getDeplacementPlateau(plateau: list[list[dict[str, str] | None]], positionSo
                     i+= 1
                 if len(positionsBilleIntermediaires) == 0:
                     valide = False
+                for i in range(len(positionsBilleIntermediaires)):
+                    positionATraiter = positionsBilleIntermediaires[i]
+                    ligneBille = getLignePosition(positionATraiter)
+                    colonneBille = getColonnePosition(positionATraiter)
+                    if getPropertyBille(getBillePlateau(plateau, positionATraiter)) == CONST.VERTICAL:
+                        posA = construirePosition(ligneBille + 1, colonneBille)
+                        posB = construirePosition(ligneBille - 1, colonneBille)
+                        if isBillePlateau(plateau, posA):
+                            positionsBilleIntermediaires.append(posA)
+                        if isBillePlateau(plateau, posB):
+                            positionsBilleIntermediaires.append(posB)
+                    if getPropertyBille(getBillePlateau(plateau, positionATraiter)) == CONST.HORIZONTAL:
+                        posA = construirePosition(ligneBille, colonneBille + 1)
+                        posB = construirePosition(ligneBille, colonneBille - 1)
+                        if isBillePlateau(plateau, posA):
+                            positionsBilleIntermediaires.append(posA)
+                        if isBillePlateau(plateau, posB):
+                            positionsBilleIntermediaires.append(posB)
+                    if getPropertyBille(getBillePlateau(plateau, positionATraiter)) == CONST.BOTH:
+                        posA = construirePosition(ligneBille + 1, colonneBille)
+                        posB = construirePosition(ligneBille - 1, colonneBille)
+                        posC = construirePosition(ligneBille, colonneBille + 1)
+                        posD = construirePosition(ligneBille, colonneBille - 1)
+                        if isBillePlateau(plateau, posA):
+                            positionsBilleIntermediaires.append(posA)
+                        if isBillePlateau(plateau, posB):
+                            positionsBilleIntermediaires.append(posB)
+                        if isBillePlateau(plateau, posC):
+                            positionsBilleIntermediaires.append(posC)
+                        if isBillePlateau(plateau, posD):
+                            positionsBilleIntermediaires.append(posD)
                 if valide:
                     billeDeplacer = getBillePlateau(plateau, positionSource)
                     propBilleDeplacer = getPropertyBille(billeDeplacer)
@@ -365,8 +396,7 @@ def getDeplacementPlateau(plateau: list[list[dict[str, str] | None]], positionSo
                         positionTuple = positionToTuple(pos)
                         proprieteBille = getPropertyBille(getBillePlateau(plateau, pos))
                         billeASupprimer.append((positionTuple, proprieteBille))
-                    deplacement = construireDeplacement(couple, positionDest, billeASupprimer)
-
+                        deplacement = construireDeplacement(couple, positionDest, billeASupprimer)
     return deplacement
 
 
@@ -524,4 +554,10 @@ def setModeAvancePlateau(plateau: list[list[dict[str, str] | None]], mode: str, 
         modifierPropertyPlateau(plateau, lstPosBille, (2/5) * n, CONST.HORIZONTAL, True)
         modifierPropertyPlateau(plateau, lstPosBille, (2/5) * n, CONST.VERTICAL, True)
         modifierPropertyPlateau(plateau, lstPosBille, (1/5) * n, CONST.BOTH, True)
+    elif mode == CONST.FULL_ADVANCED_MODE:
+        modifierPropertyPlateau(plateau, lstPosBille, (10 / 30) * n, CONST.TWO, True)
+        modifierPropertyPlateau(plateau, lstPosBille, (5 / 30) * n, CONST.THREE, True)
+        modifierPropertyPlateau(plateau, lstPosBille, (6 / 30) * n, CONST.HORIZONTAL, True)
+        modifierPropertyPlateau(plateau, lstPosBille, (6 / 30) * n, CONST.VERTICAL, True)
+        modifierPropertyPlateau(plateau, lstPosBille, (3 / 30) * n, CONST.BOTH, True)
     return None

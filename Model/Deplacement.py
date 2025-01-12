@@ -104,5 +104,4 @@ def getListePositionsASupprimerDeplacement(deplacement: dict[str, tuple[int,int]
     resultat = []
     for i in range(len(deplacement[CONST.RM_LST])):
         resultat.append(tupleToPosition(deplacement[CONST.RM_LST][i][0]))
-    print(resultat)
     return resultat
