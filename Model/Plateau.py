@@ -304,7 +304,7 @@ def getDeplacementPlateau(plateau: list[list[dict[str, str] | None]], positionSo
                 maxDistance = 3
             elif propBilleSource == CONST.THREE:
                 maxDistance = 4
-            if 2 <= distance <= maxDistance:
+            if 2 <= distance and distance <= maxDistance:
                 positionsBilleIntermediaires = []
                 valide = True
                 i = 1
@@ -413,3 +413,48 @@ def getScorePlateau(plateau: list[list[dict[str, str] | None]], centre: dict[str
             if verifierPositionPlateau(plateau, pos) and isBillePlateau(plateau, pos):
                 score += abs(ligne - ligneCentre) + abs(colonne - colonneCentre)
     return score
+
+def getPositionBillesPlateau(plateau: list[list[dict[str, str] | None]]) -> list[tuple[int, int]]:
+    if not type_plateau(plateau):
+        raise TypeError("getPositionBillesPlateau : le paramètre n’est pas un plateau")
+    liste = []
+    for ligne in range(len(plateau)):
+        for colonne in range(len(plateau[ligne])):
+            pos = construirePosition(ligne, colonne)
+            if verifierPositionPlateau(plateau, pos) and isBillePlateau(plateau, pos):
+                liste.append(positionToTuple(pos))
+    return liste
+
+def modifierPropertyPlateau(plateau: list[list[dict[str, str] | None]], lstPosition: list[tuple[int, int]], n: int, propBille: str, boolen: bool) -> None:
+    nbModification = 0
+    while nbModification < n and len(lstPosition) > 0:
+        dernierIndice = len(lstPosition)-1
+        pos = tupleToPosition(lstPosition[dernierIndice])
+        ligne = getLignePosition(pos)
+        colonne = getColonnePosition(pos)
+        if verifierPositionPlateau(plateau, pos):
+            setPropertyBille(plateau[ligne][colonne], propBille)
+            nbModification += 1
+        del lstPosition[dernierIndice]
+        if boolen:
+            voisins = [construirePosition(ligne + 1, colonne), construirePosition(ligne - 1, colonne), construirePosition(ligne, colonne + 1), construirePosition(ligne, colonne - 1)]
+            for voisin in voisins:
+                voisinTuple = positionToTuple(voisin)
+                if voisinTuple in lstPosition:
+                    lstPosition.remove(voisinTuple)
+    return None
+
+def setModeAvancePlateau(plateau: list[list[dict[str, str] | None]], mode: str, pourcentage: float) -> None:
+    if not type_plateau(plateau):
+        raise TypeError("setModeAvancePlateau : le premier paramètre n’est pas un plateau")
+    if pourcentage < 0 or pourcentage > 1:
+        raise ValueError("setModeAvancePlateau : le troisième paramètre doit être un pourcentage compris entre 0 et 1")
+    p = random() * pourcentage
+    lstPosBille = getPositionBillesPlateau(plateau)
+    shuffle(lstPosBille)
+    n = round(len(lstPosBille) * p)
+    print(n)
+    if mode == CONST.ADVANCED_1_MODE:
+        modifierPropertyPlateau(plateau, lstPosBille, (2/3)*n, CONST.TWO,True)
+        modifierPropertyPlateau(plateau, lstPosBille, (1/3)*n, CONST.THREE, True)
+    return None
